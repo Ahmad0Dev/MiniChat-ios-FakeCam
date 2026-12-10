@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 650" role="img" aria-labelledby="title desc">
+<title id="title">iOS Video Stream Interception architecture</title>
+<desc id="desc">High-level diagram showing a user-controlled source media selector, frame preparation, application-level camera interception, and video output within an iOS research prototype.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#071320"/><stop offset="1" stop-color="#121a36"/></linearGradient>
+  <linearGradient id="purple" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#313063"/><stop offset="1" stop-color="#19243b"/></linearGradient>
+  <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#103c58"/><stop offset="1" stop-color="#152239"/></linearGradient>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0L8,3L0,6Z" fill="#59cbf7"/></marker>
+  <style>
+    text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;fill:#e7f3ff}
+    .sub{font-size:19px;fill:#a3bfd3}
+    .tag{font-size:17px;fill:#61d6f3;font-weight:600}
+    .caption{font-size:18px;fill:#bfccdf}
+    .head{font-size:23px;font-weight:700}
+    .label{font-size:18px;fill:#d4e2ef}
+    .connect{stroke:#59cbf7;stroke-width:3;fill:none;marker-end:url(#arrow)}
+    .card{stroke:#3481bd;stroke-width:2;rx:18}
+    .small{font-size:16px;fill:#a8c2d3}
+  </style>
+</defs>
+<rect width="1300" height="650" rx="28" fill="url(#bg)"/>
+<path d="M0 137H1300 M0 505H1300" stroke="#1a3d63" stroke-width="1.5"/>
+<text x="52" y="66" font-size="39" font-weight="800">iOS Video Stream <tspan fill="#60def7">Interception</tspan></text>
+<text x="53" y="101" class="sub">Research prototype | Camera-frame interception and media substitution</text>
+<rect x="1017" y="44" width="229" height="42" rx="21" fill="#132e41" stroke="#36a3dc"/>
+<text x="1131" y="72" text-anchor="middle" class="tag">ARCHITECTURE</text>
+<g>
+  <rect x="40" y="176" width="218" height="230" class="card" fill="url(#blue)"/>
+  <text x="149" y="212" text-anchor="middle" class="tag">01 / INPUT</text>
+  <text x="149" y="258" class="head" text-anchor="middle">Media selection</text>
+  <text x="149" y="291" text-anchor="middle" class="caption">Photo or video</text>
+  <text x="149" y="322" text-anchor="middle" class="small">User control panel</text>
+  <text x="149" y="349" text-anchor="middle" class="small">Gallery picker</text>
+  <text x="149" y="375" text-anchor="middle" class="small">Preview and state</text>
+  <path d="M258 293H289" class="connect"/>
+  <rect x="299" y="176" width="218" height="230" class="card" fill="url(#blue)"/>
+  <text x="408" y="212" text-anchor="middle" class="tag">02 / MEDIA</text>
+  <text x="408" y="258" class="head" text-anchor="middle">Frame preparation</text>
+  <text x="408" y="291" text-anchor="middle" class="caption">Decode and convert</text>
+  <text x="408" y="322" text-anchor="middle" class="small">Image to pixel buffer</text>
+  <text x="408" y="349" text-anchor="middle" class="small">Video frame reader</text>
+  <text x="408" y="375" text-anchor="middle" class="small">Loop / timing</text>
+  <path d="M517 293H548" class="connect"/>
+  <rect x="558" y="176" width="218" height="230" class="card" fill="url(#purple)" stroke="#9866f1"/>
+  <text x="667" y="212" text-anchor="middle" class="tag">03 / CORE</text>
+  <text x="667" y="254" class="head" text-anchor="middle">Frame interception</text>
+  <text x="667" y="288" text-anchor="middle" class="caption">Application pipeline</text>
+  <text x="667" y="322" text-anchor="middle" class="small">Capture-frame callback</text>
+  <text x="667" y="349" text-anchor="middle" class="small">Media substitution</text>
+  <text x="667" y="375" text-anchor="middle" class="small">Stream continuity</text>
+  <path d="M776 293H807" class="connect"/>
+  <rect x="817" y="176" width="218" height="230" class="card" fill="url(#blue)"/>
+  <text x="926" y="212" text-anchor="middle" class="tag">04 / OUTPUT</text>
+  <text x="926" y="254" class="head" text-anchor="middle">Video pipeline</text>
+  <text x="926" y="291" text-anchor="middle" class="caption">Prepared frames</text>
+  <text x="926" y="322" text-anchor="middle" class="small">App video consumer</text>
+  <text x="926" y="349" text-anchor="middle" class="small">Preview / delivery</text>
+  <text x="926" y="375" text-anchor="middle" class="small">Observable output</text>
+  <path d="M1035 293H1066" class="connect"/>
+  <rect x="1076" y="176" width="184" height="230" class="card" fill="url(#blue)"/>
+  <text x="1168" y="212" text-anchor="middle" class="tag">05 / TEST</text>
+  <text x="1168" y="257" class="head" text-anchor="middle">iOS test app</text>
+  <text x="1168" y="294" text-anchor="middle" class="caption">Proof of concept</text>
+  <text x="1168" y="326" text-anchor="middle" class="small">Single validated</text>
+  <text x="1168" y="348" text-anchor="middle" class="small">application case</text>
+</g>
+<rect x="44" y="455" width="1212" height="105" rx="16" fill="#10243a" stroke="#2a678c"/>
+<text x="67" y="491" font-size="22" font-weight="700">Research scope</text>
+<text x="67" y="523" class="label">Technology: interception and replacement of camera video frames within an application.</text>
+<text x="67" y="547" class="small">MiniChat was used only as a test case. Additional applications require their own compatibility work.</text>
+<text x="1256" y="621" text-anchor="end" class="small">By AhmadDev | architecture overview</text>
+</svg>
