@@ -1,215 +1,149 @@
-# FakeCam — AhmadDev Camera Interception Framework
+<div align="center">
 
-> أداة اعتراض كاميرا لتطبيق Minichat على iOS
-> متوافق مع TrollStore / بدون جيلبريك
+# iOS Video Stream Interception
 
----
+### Camera-Frame Interception · Real-Time Media Substitution · iOS Reverse Engineering
 
-## البنية
+**تقنية اعتراض تدفق الفيديو واستبدال إطارات الكاميرا على iOS**
 
-```
-FakeCam/
-├── dylib/
-│   ├── FakeCam.m          ← السورس الرئيسي (ObjC, arm64)
-│   ├── FakeCam.dylib      ← الـ dylib الجاهز
-│   ├── FakeCam.plist      ← Bundle filter (com.minichat.ios)
-│   ├── Makefile           ← بناء Theos
-│   └── logo_base64.inc    ← اللوجو المدمج (base64, غير مستخدم حالياً)
-└── README.md              ← هذا الملف
-```
+**Research & Proof of Concept · بحث وتجربة لإثبات الفكرة**
+
+**By AhmadDev**
+
+</div>
 
 ---
 
-## الوظائف
+> **Project identity / هوية المشروع**
+>
+> This is a **video-stream interception technique**, not an application built specifically for MiniChat. **MiniChat was used only as a proof-of-concept test environment.** The current prototype contains application-specific integration code and is **not a universal, ready-to-use solution for every iOS application**.
+>
+> المشروع يهدف إلى تطوير **تقنية لاعتراض تدفق الفيديو واستبدال إطارات الكاميرا**، وليس تطبيقًا مخصصًا لـ **MiniChat**. استخدمت MiniChat **كبيئة تجربة لإثبات الفكرة فقط**. يحتوي التنفيذ التجريبي الحالي على مكونات مرتبطة بتطبيق الاختبار، ويحتاج نقله إلى تطبيقات أخرى إلى **تكييف واختبار مستقلين**.
 
-### 1. اعتراض الصور والفيديو (Camera Interception)
-
-**الهدف:** استبدال بث الكاميرا الحقيقي بصورة أو فيديو وهمي أثناء مكالمات الفيديو.
-
-**آلية العمل:**
-- Hook على `RTCCameraVideoCapturer.captureOutput:didOutputSampleBuffer:fromConnection:`
-- كل إطار حقيقي يمر من الكاميرا → يُستبدل بإطار وهمي
-- الفيديو: يُقرأ إطار بإطار من ملف الفيديو (AVAssetReader) مع loop تلقائي
-- الصورة: تُحوّل لـ CVPixelBufferRef وتُبث كإطار ثابت
-- إذا فشل الإطار الوهمي → يُسقط الإطار الحقيقي (أسود أفضل من كاميرا حقيقية)
-
-**الأولوية:**
-1. فيديو (إذا موجود) ← إطارات حقيقية من ملف الفيديو
-2. صورة (إذا لا يوجد فيديو) ← إطار ثابت
-3. إسقاط (إذا فشل الكل) ← شاشة سوداء
-
-### 2. واجهة التحكم (Control Panel)
-
-**عناصر الواجهة:**
-
-| العنصر | الوظيفة |
-|--------|---------|
-| FAB (زر عائم ●) | فتح/إغلاق لوحة التحكم |
-| عنوان "FakeCam" | اسم الأداة |
-| معاينة (Preview) | عرض الصورة/الفيديو المحدد |
-| زر 🖼️ | اختيار صورة من المعرض |
-| زر + استيراد من المعرض | استيراد فيديو |
-| زر التصغير (−) | إخفاء اللوحة |
-| تبديل (Toggle) | تفعيل/إيقاف الاعتراض |
-| زر "📷 كاميرا حقيقية" / "بث وهمي" | التبديل بين الوضعين |
-| شارة النوع | 🎬 فيديو أو 🖼️ صورة |
-| الحالة | نقطة + نص (في الانتظار... / البث يعمل) |
-| الحقوق | By AhmadDev + www.enjoyteam.app |
-
-**الألوان:**
-- خلفية: RGB(28, 43, 59) — أزرق غامق
-- أخضر AhmadDev: RGB(46, 204, 112) — للعناصر النشطة
-- شفافيات متعددة (_AhmadDev_wht, _AhmadDev_grnA)
-
-### 3. حماية الحقوق (Copyright Protection)
-
-**الحقوق:**
-```
-By AhmadDev
-www.enjoyteam.app
-```
-
-**آلية الحماية:**
-1. **XOR Encoding (0x5A):** نصوص الحقوق مشفّرة في الباينري
-   - `By AhmadDev` ← `_AhmadDev_S("18237a1b32373b3e1e3f2c")`
-   - `www.enjoyteam.app` ← `_AhmadDev_S("2d2d2d743f343035232e3f3b37743b2a2a")`
-   
-2. **Runtime Integrity Check:** توقيع ثابت `_AhmadDev_cr_sig` مجموعه = 0x19C
-   - إذا التوقيع اتغيّر → الفوتر يظهر "---" فقط
-   
-3. **Footer Protection Timer:** كل 5 ثواني يفحص وجود الحقوق
-   - إذا حُذفت ← يُعيد بناء اللوحة كاملة
-   
-4. **AhmadDev Deep Watermark:** اسم AhmadDev في كل شيء:
-   - كل المتغيرات: `_AhmadDev_sourceImage`, `_AhmadDev_active`...
-   - كل الدوال: `_AhmadDev_hooked_captureOutput`, `_AhmadDev_createFab`...
-   - الكلاس: `AhmadDevGestureTarget`
-   - 5 نصوص watermark مخفية في الباينري (496 مرة في السورس، 185 في الباينري)
-
-5. **Tag-based Detection:** الحقوق تستخدم tags فريدة (0xAD1, 0xAD3) للحماية
+![iOS Video Stream Interception — Architecture](docs/architecture.svg)
 
 ---
 
-## البنية الداخلية للكود
+<a id="arabic"></a>
 
-### الأقسام (14 قسم):
+## العربية
 
-```
-1. Headers & Imports
-2. XOR String Encoding (_AhmadDev_dec)
-3. Copyright Protection (_AhmadDev_cr_sig, _AhmadDev_verifyCR)
-4. Theme Colors (_AhmadDev_bg, _AhmadDev_grn, _AhmadDev_wht)
-5. Global State (متغيرات الحالة والـ UI)
-6. Status Updates (_AhmadDev_updateStatus)
-7. Frame Generator (_AhmadDev_imageToPixelBuf, _AhmadDev_makeSampleBuf)
-8. Video Reader (_AhmadDev_prepareVideoReader, _AhmadDev_nextVideoFrame)
-9. Hooks (_AhmadDev_hooked_captureOutput, switchCamera, face detection)
-10. AreYouThere Handler (تمكين زر OK)
-11. Image Picker Delegate (استيراد الصور/الفيديو)
-12. Copyright Footer (_AhmadDev_createFooter, _AhmadDev_protectFooter)
-13. UI Creation (FAB + Panel + جميع العناصر)
-14. Entry Point (__attribute__((constructor)) AhmadDev_CameraInit)
-```
+### 1. نبذة عن المشروع
 
-### الـ Hooks المثبتة:
+طوّرت تقنية بحثية على **iOS** تسمح باعتراض إطارات الفيديو في مسار التقاط الكاميرا الخاص بأحد التطبيقات، ثم استبدال الإطارات المرسلة إلى مسار الفيديو بوسائط يختارها المستخدم، مثل **صورة ثابتة** أو **فيديو من المعرض**.
 
-| Hook | الهدف | الوظيفة |
-|------|-------|---------|
-| `RTCCameraVideoCapturer.captureOutput:didOutputSampleBuffer:fromConnection:` | WebRTC | استبدال الإطارات |
-| `RTCCameraVideoCapturer.switchCamera` | WebRTC | منع التبديل أثناء البث |
-| `VideoChatInteractor.startWatchingFace` | Minichat | تعطيل كشف الوجه (1) |
-| `VideoChatInteractor.startWatchingFace:withHandler:` | Minichat | تعطيل كشف الوجه (2) |
-| `VideoChatInteractor.stopLocalStream` | Minichat | منع إيقاف البث |
-| `VideoChatButtonsView.setAreYouThereViewHidden:model:` | Minichat | تمكين زر OK |
+المشروع هو **نموذج بحثي لإثبات مفهوم Video Stream Interception / Frame Substitution**، وليس نسخة من تطبيق مكالمات أو إضافة حصرية لتطبيق بعينه.
 
----
+**حدود النسخة الحالية:** استُخدم تطبيق MiniChat للتحقق من الفكرة عمليًا. بعض نقاط الاعتراض وتصفية الحزمة في الشيفرة الحالية خاصة ببيئة الاختبار، ولا يعني نجاح النموذج فيها أن المنظومة تعمل مباشرةً مع بقية التطبيقات دون تعديل.
 
-## البناء
+### 2. الأهداف والقدرات
 
-### المتطلبات:
-- Theos: `/opt/theos`
-- SDK: iPhoneOS14.5.sdk
-- Target: arm64, iOS 14.0+
+| المكوّن | الوظيفة |
+|:---|:---|
+| **Camera Frame Interception** | اعتراض إطارات الكاميرا في مسار الفيديو الخاص بالتطبيق المختبَر |
+| **Media Source Selection** | اختيار صورة أو فيديو من وسائط الجهاز |
+| **Frame Preparation** | تحضير الصور والإطارات وتحويلها إلى صيغة مناسبة لمسار الفيديو |
+| **Video Playback Loop** | قراءة الفيديو إطارًا بإطار وتكرار التشغيل وفق حالة المصدر |
+| **Control Panel** | واجهة لتفعيل الاعتراض وإيقافه وتحديد المصدر ومعاينته |
+| **Output Handling** | إرسال الإطارات البديلة إلى مستهلك الفيديو في البيئة التجريبية |
+| **Fallback Behavior** | إدارة حالة عدم توفر إطار بديل بدل تمرير مصدر غير مقصود |
+| **Research Integration** | ربط التقنية بمسار الفيديو الخاص بتطبيق الاختبار؛ والتكييف حسب التطبيق عند التوسع |
 
-### الأوامر:
-```bash
-cd /opt/ios/projects/FakeCam/dylib
-export THEOS=/opt/theos
-make clean && make
-```
+### 3. المعمارية العامة
 
-### الناتج:
-```
-.theos/obj/debug/FakeCam.dylib  (~140KB)
-```
+يتكون النموذج من أربع طبقات وظيفية مترابطة:
 
----
+1. **واجهة التحكم:** اختيار المصدر وتعديل الحالة والمعاينة.
+2. **تجهيز الوسائط:** تحميل الصورة أو الفيديو وقراءة الإطارات وتحضير Pixel Buffers.
+3. **طبقة اعتراض الفيديو:** استلام إطارات مسار الكاميرا داخل التطبيق واستبدالها وفق حالة التشغيل.
+4. **مسار الإخراج:** إيصال الإطارات الناتجة إلى واجهة الفيديو أو المستهلك الداخلي في تطبيق الاختبار.
 
-## التثبيت
+المخطط في أعلى الصفحة يشرح تدفق البيانات **بصورة عامة** دون تصوير MiniChat باعتباره جزءًا من هوية المشروع.
 
-### عبر TrollStore:
-1. انسخ `FakeCam.dylib` إلى `/var/containers/Bundle/Application/UUID/Minichat.app/Frameworks/`
-2. أو استخدم insert_dylib/liberty لحقن الـ dylib في الـ IPA
+### 4. التقنيات والمكونات البرمجية
 
-### مع Binary Patch (عداد فوري):
-1. ثبّت الباينري المعدّل (4 بايت في offset 0x52AAF4)
-2. ثبّت FakeCam.dylib فوقه
-3. الاثنان يشتغلان مع بعض بدون تعارض
+- **Objective-C وSwift:** تنفيذ طبقة الاعتراض وواجهة التحكم وأجزاء إدارة الوسائط.
+- **AVFoundation:** قراءة محتوى الفيديو وتجهيز الإطارات.
+- **CoreVideo / CoreMedia:** التعامل مع Pixel Buffers وعينات الفيديو.
+- **WebRTC capture pipeline:** أحد مسارات التقاط الفيديو التي دُرست في نموذج الاختبار.
+- **Theos / Dynamic Library:** بناء النموذج التجريبي وفق البيئة اللازمة لاختباره.
+
+تحتفظ ملفات المصدر التجريبية بأسماء تاريخية مثل `FakeCam.m` و`FakeCam.swift` و`FakeCam.plist`. هذه **أسماء مكونات داخلية** ولا تعني أن نطاق البحث مقتصر على التطبيق الذي استُخدم للتجربة.
+
+### 5. ما الذي أثبتته التجربة، وما الذي لم تثبته؟
+
+**أثبت نموذج البحث إمكانية تصميم وتنفيذ مسار برمجي لاعتراض إطارات الكاميرا واستبدالها داخل تطبيق الاختبار**، مع واجهة للتحكم بالمصدر وآلية لتحضير الإطارات.
+
+**لا أدّعي** أن الشيفرة الحالية تعترض فيديو كل تطبيقات iOS تلقائيًا، أو أنها تعدّل كاميرا النظام بأكملها، أو أنها تعمل دون تكييف مع جميع إصدارات التطبيقات. تتغير نقاط التكامل بحسب بنية التطبيق ومسار الوسائط وإصدار نظام التشغيل.
+
+### 6. استخدام مسؤول وحقوق المشروع
+
+هذا المشروع مخصص **للبحث والتطوير والاختبارات المصرّح بها**. ينبغي استخدام التقنية فقط على البرامج والبيئات التي تتوفر صلاحية قانونية لتعديلها واختبارها، مع احترام الخصوصية وعدم استخدام الفيديو البديل لتضليل المشاركين.
+
+**© AhmadDev 2026 — جميع الحقوق محفوظة.**
 
 ---
 
-## Binary Patch — تسريع العداد
+<a id="english"></a>
 
-### المشكلة:
-- تحذير "يرغب مستخدمو الدردشة في معرفة الأشخاص الذين يتحدثون معهم"
-- العداد يبدأ من 79 ثانية (أو أكثر) وينتهي تنازلياً
-- **لا يمكن التحكم فيه عبر dylib hook** — Swift stored properties
+## English
 
-### الحل:
-- Binary Patch: 4 بايت في offset `0x52AAF4`
-- قبل: `A9 BC 5F F8` = `STP x28,x27,[sp,-0x40]!` (بداية start_countdown)
-- بعد: `17 FF FF 9D` = `B finish_countdown` (إنهاء فوري)
+### 1. Overview
 
-### لماذا الـ Dylib Hook فشل:
-- `globalTimeEnd`, `timer`, `enableTick`, `tick` — كلها **Swift stored properties**
-- تُقرأ/تُكتب عبر **ivar offsets مباشرة** (`*(long*)(self + offset)`)
-- **ليس** عبر ObjC methods — KVC يسكّت بس ما يغيّر شي
-- `class_getInstanceVariable("globalTimeEnd")` يرجع `NULL`
-- جربنا +10 طرق مختلفة — كلها فشلت
+I developed an **iOS video stream interception** research prototype that intercepts camera frames within an application's video-capture pipeline and substitutes frames derived from **a selected image or video**.
 
-### التفاصيل التقنية:
-```
-FUN_10052aaf4 (start countdown) @ VM 0x10052AAF4, File 0x52AAF4
-  - تضرب القيمة × 2
-  - تكتب globalTimeEnd
-  - تغيّر نص الزر
-  - تُنشئ NSTimer كل 1 ثانية
+The project explores **camera-frame interception and real-time media substitution**. It is **not a MiniChat-specific product or a replacement video-calling application**.
 
-FUN_10052a968 (finish countdown) @ VM 0x10052A968, File 0x52A968
-  - timer.invalidate()
-  - timer = nil
-  - globalTimeEnd = 0
-  - button.userInteractionEnabled = YES
-  - نص الزر → "OK"
+**Prototype scope:** MiniChat served only as the **initial proof-of-concept test application**. The current code contains app-specific capture integration and bundle filtering, so additional applications require their own integration work and compatibility validation.
 
-Branch: 0x10052AAF4 → 0x10052A968
-  الفرق = -0x18C = -396 bytes = -99 instructions
-  arm64 B: 17 FF FF 9D
-```
+### 2. Research Capabilities
+
+| Component | Role |
+|:---|:---|
+| **Camera Frame Interception** | Observe and replace camera frames within the tested application pipeline |
+| **Media Source Selection** | Choose an image or video as an alternate source |
+| **Frame Preparation** | Convert source media into a form accepted by the capture pipeline |
+| **Video Playback Loop** | Read video frames sequentially and support looping |
+| **Control Panel** | Enable/disable the prototype, select media, and review state |
+| **Output Handling** | Pass substituted frames to the application-level video consumer |
+| **Fallback Behavior** | Handle missing replacement frames without unintended source exposure |
+| **Research Integration** | Adapt the technique to a particular app's capture architecture |
+
+### 3. High-Level Architecture
+
+1. **Control layer:** media selection, current state, and preview.
+2. **Media layer:** image/video loading, decoding, conversion, and frame timing.
+3. **Interception layer:** application-level camera-frame handling and substitution.
+4. **Output layer:** delivery of prepared frames to the application's video pipeline.
+
+The diagram above presents this as a **general technique**, rather than an architecture belonging to the MiniChat application.
+
+### 4. Implementation Technologies
+
+- **Objective-C and Swift** for the interception prototype, controls, and supporting components.
+- **AVFoundation** for media reading and video-frame handling.
+- **CoreVideo / CoreMedia** for pixel buffers and video samples.
+- **WebRTC-related capture handling** in the original test integration.
+- **Theos and dynamic-library tooling** used in building the research prototype.
+
+Source filenames such as `FakeCam.m`, `FakeCam.swift`, and `FakeCam.plist` are retained for source-code continuity. They do not define the research project's scope.
+
+### 5. Demonstrated Scope and Limitations
+
+The proof of concept demonstrates an implementation of **camera-frame interception and media substitution in a controlled iOS application test case**, supported by media-source controls and frame processing.
+
+The current code is **not a system-wide virtual camera driver** and is **not guaranteed to run unmodified in arbitrary iOS applications**. Porting to other applications depends on their video pipelines, OS versions, and integration requirements.
+
+### 6. Responsible Research and Ownership
+
+This project is intended for **authorized research and development**. Use it only in environments and applications you are entitled to test or modify; respect privacy and avoid misleading participants about the origin of video streams.
+
+**© AhmadDev 2026. All rights reserved.**
 
 ---
 
-## ملاحظات مهمة
+<div align="center">
 
-1. **لا تستخدم vm_protect على iOS code pages** — الكود موقّع وما يُعدّل وقت التشغيل
-2. **Binary Patching > Hooking** — أبسط وأضمن للتغييرات العميقة
-3. **Swift stored properties ≠ ObjC ivars** — لا تُسجّل في runtime metadata
-4. **الـ timer يفحص الحقوق كل 5 ثواني** — حذف الحقوق = إعادة بناء اللوحة
-5. **AhmadDev مدمج عميق** — 496 مرة في السورس، 185 في الباينري النهائي
+**iOS Video Stream Interception** · Research Prototype · By AhmadDev
 
----
-
-## الترخيص
-
-© AhmadDev 2026 — جميع الحقوق محفوظة
-www.enjoyteam.app
+</div>
